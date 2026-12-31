@@ -2459,6 +2459,176 @@
         transform: none !important;
       }
     }
+
+    /* ==========================================================================
+       18. CLOUD SYNC STATUS PILL & SYNC KEY MODAL
+       ========================================================================== */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(18, 16, 36, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--text-sub);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition:
+        transform 180ms var(--spring-snappy),
+        border-color 200ms ease,
+        color 200ms ease,
+        background-color 200ms ease;
+    }
+
+    .sync-pill:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      transform: translateY(-1px) scale(1.03);
+    }
+
+    .sync-pill:active {
+      transform: scale(0.95);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #94a3b8;
+      box-shadow: 0 0 8px rgba(148, 163, 184, 0.5);
+      transition: background-color 240ms ease, box-shadow 240ms ease;
+    }
+
+    .sync-pill[data-status="synced"] {
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.34);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .sync-pill[data-status="synced"] .sync-dot {
+      background: #34d399;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
+    }
+
+    .sync-pill[data-status="syncing"] {
+      color: #a5f3fc;
+      border-color: rgba(34, 211, 238, 0.36);
+      background: rgba(6, 182, 212, 0.12);
+    }
+
+    .sync-pill[data-status="syncing"] .sync-dot {
+      background: #22d3ee;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.95);
+      animation: syncDotPulse 900ms ease-in-out infinite alternate;
+    }
+
+    .sync-pill[data-status="offline"] {
+      color: #cbd5e1;
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sync-pill[data-status="offline"] .sync-dot {
+      background: #94a3b8;
+      box-shadow: 0 0 6px rgba(148, 163, 184, 0.45);
+    }
+
+    @keyframes syncDotPulse {
+      from {
+        opacity: 0.45;
+        transform: scale(0.85);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1.18);
+      }
+    }
+
+    .sync-meta-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .sync-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sync-meta-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #a5f3fc;
+      background: rgba(6, 182, 212, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+
+    .sync-error-note {
+      font-size: 0.78rem;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .sync-error-note.show {
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .brand-title {
+        font-size: 0.88rem;
+        gap: 7px;
+      }
+
+      .brand-logo-wrap,
+      .brand-logo {
+        width: 28px;
+        height: 28px;
+      }
+
+      .header-actions {
+        gap: 6px;
+      }
+
+      .sync-pill {
+        padding: 5px 9px;
+        font-size: 0.7rem;
+        gap: 5px;
+      }
+
+      .year-pill {
+        padding: 5px 9px;
+        font-size: 0.72rem;
+      }
+
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+      }
+    }
   </style>
 </head>
 
@@ -2492,6 +2662,11 @@
         <span class="wot-badge">Consistency</span>
       </div>
       <div class="header-actions">
+        <button class="sync-pill" id="syncStatusBtn" type="button" data-status="offline"
+          title="Cloud Sync — Click to view or change Sync Key" aria-label="Cloud sync settings">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="syncStatusLabel">Offline</span>
+        </button>
         <div class="year-pill tabular" id="yearPctPill" title="2027 Year Progress">0.00%</div>
         <button class="icon-btn" id="soundToggleBtn" type="button" aria-label="Toggle Sound"
           title="Toggle Sound">🔊</button>
@@ -2984,6 +3159,48 @@
         <button class="icon-btn" id="closeHistoryBtn" type="button" aria-label="Close history">×</button>
       </div>
       <div id="historyModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Key Modal -->
+  <div class="modal-backdrop" id="syncModal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle" style="max-width:500px;">
+      <div class="card-head">
+        <div>
+          <div class="card-title" id="syncModalTitle">☁️ Cross-Device Cloud Sync</div>
+          <div class="card-sub">Real-time Firestore sync with instant offline localStorage cache</div>
+        </div>
+        <button class="icon-btn" id="closeSyncBtn" type="button" aria-label="Close sync settings">×</button>
+      </div>
+      <div class="sync-meta-box">
+        <div class="sync-meta-row">
+          <span>Status</span>
+          <span class="pill" id="syncModalStatePill">Offline</span>
+        </div>
+        <div class="sync-meta-row">
+          <span>Cloud Document</span>
+          <code id="syncDocPathCode">velox_sync/khubaib-velox-2027</code>
+        </div>
+        <div class="sync-meta-row">
+          <span>Last Synced</span>
+          <span class="tabular" id="syncLastTimeText">Not synced yet</span>
+        </div>
+        <div class="sync-error-note" id="syncErrorNote"></div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="syncKeyInput"><span>Personal Sync Key</span></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input class="input" id="syncKeyInput" type="text" placeholder="khubaib-velox-2027"
+            autocomplete="off" spellcheck="false" style="flex:1;min-width:190px;">
+          <button class="btn btn-sm" id="copySyncKeyBtn" type="button">Copy</button>
+        </div>
+        <div class="card-sub" style="margin-top:6px;">Use the exact same Sync Key on your PC and phone to keep every log, habit, streak, workout, and note mirrored live.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn btn-sm" id="resetSyncKeyBtn" type="button">Reset Default</button>
+        <button class="btn btn-sm" id="forcePushSyncBtn" type="button">↑ Push Local Now</button>
+        <button class="btn btn-primary btn-sm" id="saveSyncKeyBtn" type="button">Save &amp; Reconnect</button>
+      </div>
     </div>
   </div>
 
@@ -3593,13 +3810,20 @@
         return { namazDone, habitsDone, water, sleep, fraction, progress };
       }
 
-      function saveState() {
+      function saveState(options = {}) {
+        const nowTs = Date.now();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           localStorage.setItem(ACTIVE_DATE_KEY, state.activeDate);
           localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+          if (!options.fromRemote && !options.skipCloud) {
+            localStorage.setItem('velox_sync_updated_at', String(nowTs));
+          }
         } catch {
           // Storage quota or privacy mode fallback
+        }
+        if (!options.fromRemote && !options.skipCloud) {
+          window.dispatchEvent(new CustomEvent('velox:localchange', { detail: { updatedAt: nowTs } }));
         }
       }
 
@@ -3653,8 +3877,8 @@
       }
 
       let state = loadState();
-      checkMidnightReset(false);
-      saveState();
+      const didInitialRollover = checkMidnightReset(false);
+      saveState({ skipCloud: !didInitialRollover });
 
       /* ==========================================================================
          4. HEADER YEAR PROGRESS & VISION COUNTDOWN
@@ -4725,11 +4949,82 @@
         });
         document.getElementById('restCloseBtn').addEventListener('click', stopRestTimer);
 
-        // Keyboard Escape closes modal
+        // Keyboard Escape closes modals
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') closeHistoryModal();
+          if (e.key === 'Escape') {
+            closeHistoryModal();
+            const sm = document.getElementById('syncModal');
+            if (sm && sm.classList.contains('show')) {
+              sm.classList.remove('show');
+              sm.setAttribute('aria-hidden', 'true');
+            }
+          }
         });
       }
+
+      /* Bridge exposed for Firebase real-time cross-device cloud sync */
+      window.__veloxSyncBridge = {
+        keys: {
+          storageKey: STORAGE_KEY,
+          activeDateKey: ACTIVE_DATE_KEY,
+          historyKey: HISTORY_KEY
+        },
+        getLocalSnapshot() {
+          return {
+            stateJson: localStorage.getItem(STORAGE_KEY) || JSON.stringify(state),
+            activeDate: localStorage.getItem(ACTIVE_DATE_KEY) || state.activeDate,
+            historyJson: localStorage.getItem(HISTORY_KEY) || JSON.stringify(state.history),
+            updatedAt: parseInt(localStorage.getItem('velox_sync_updated_at') || '0', 10) || Date.now()
+          };
+        },
+        applyRemoteSnapshot(data) {
+          if (!data || typeof data !== 'object') return false;
+          try {
+            const parsedState = typeof data.stateJson === 'string' && data.stateJson.trim()
+              ? safeParse(data.stateJson, null)
+              : null;
+            if (data.stateJson && typeof data.stateJson === 'string') {
+              localStorage.setItem(STORAGE_KEY, data.stateJson);
+            }
+            if (data.activeDate && typeof data.activeDate === 'string') {
+              localStorage.setItem(ACTIVE_DATE_KEY, data.activeDate);
+            }
+            if (data.historyJson && typeof data.historyJson === 'string') {
+              localStorage.setItem(HISTORY_KEY, data.historyJson);
+            }
+            if (data.updatedAt) {
+              localStorage.setItem('velox_sync_updated_at', String(data.updatedAt));
+            }
+
+            // Preserve active journal caret if user happens to be focused inside
+            const activeEl = document.activeElement;
+            const activeId = activeEl && (activeEl.id === 'brainDumpInput' || activeEl.id === 'oneLineInput') ? activeEl.id : null;
+            const selStart = activeId ? activeEl.selectionStart : null;
+            const selEnd = activeId ? activeEl.selectionEnd : null;
+
+            state = migrateAndNormalizeState(parsedState || safeParse(localStorage.getItem(STORAGE_KEY), null));
+            checkMidnightReset(false);
+            saveState({ fromRemote: true });
+            renderAllPages();
+
+            if (activeId) {
+              const restored = document.getElementById(activeId);
+              if (restored) {
+                restored.focus();
+                if (typeof selStart === 'number' && typeof selEnd === 'number') {
+                  try { restored.setSelectionRange(selStart, selEnd); } catch { }
+                }
+              }
+            }
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        toast(msg) {
+          showToast(msg);
+        }
+      };
 
       /* ==========================================================================
          13. BOOT & 1-SECOND HEARTBEAT (MIDNIGHT AUTO-RESET + COUNTDOWN)
@@ -5680,6 +5975,393 @@
     initThreeBackground().catch(() => {
       init2DFallback();
     });
+  </script>
+
+  <!-- ========================================================================
+       FIREBASE JS SDK v11 REAL-TIME CROSS-DEVICE CLOUD SYNC
+       ======================================================================== -->
+  <script type="module">
+    const SYNC_KEY_STORAGE = 'velox_sync_key';
+    const DEFAULT_SYNC_KEY = 'khubaib-velox-2027';
+    const DEBOUNCE_MS = 800;
+    const CLIENT_ID = `velox_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBlWmYChUoo7UOEIqSOF5i9QYHAg8sVXBM",
+      authDomain: "velox-2027.firebaseapp.com",
+      projectId: "velox-2027",
+      storageBucket: "velox-2027.firebasestorage.app",
+      messagingSenderId: "367489436796",
+      appId: "1:367489436796:web:99ad976757c1e0d0aecdf9",
+      measurementId: "G-2H93D4XVVH"
+    };
+
+    const statusBtn = document.getElementById('syncStatusBtn');
+    const statusLabel = document.getElementById('syncStatusLabel');
+    const syncModal = document.getElementById('syncModal');
+    const closeSyncBtn = document.getElementById('closeSyncBtn');
+    const syncModalStatePill = document.getElementById('syncModalStatePill');
+    const syncDocPathCode = document.getElementById('syncDocPathCode');
+    const syncLastTimeText = document.getElementById('syncLastTimeText');
+    const syncErrorNote = document.getElementById('syncErrorNote');
+    const syncKeyInput = document.getElementById('syncKeyInput');
+    const copySyncKeyBtn = document.getElementById('copySyncKeyBtn');
+    const resetSyncKeyBtn = document.getElementById('resetSyncKeyBtn');
+    const forcePushSyncBtn = document.getElementById('forcePushSyncBtn');
+    const saveSyncKeyBtn = document.getElementById('saveSyncKeyBtn');
+
+    function sanitizeSyncKey(raw) {
+      const cleaned = String(raw || '')
+        .trim()
+        .replace(/[/\s?#[\]]+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 80);
+      return cleaned || DEFAULT_SYNC_KEY;
+    }
+
+    function getSyncKey() {
+      let stored = '';
+      try { stored = localStorage.getItem(SYNC_KEY_STORAGE) || ''; } catch { }
+      const key = sanitizeSyncKey(stored || DEFAULT_SYNC_KEY);
+      if (!stored) {
+        try { localStorage.setItem(SYNC_KEY_STORAGE, key); } catch { }
+      }
+      return key;
+    }
+
+    function setSyncKey(raw) {
+      const key = sanitizeSyncKey(raw);
+      try { localStorage.setItem(SYNC_KEY_STORAGE, key); } catch { }
+      if (syncDocPathCode) syncDocPathCode.textContent = `velox_sync/${key}`;
+      if (syncKeyInput) syncKeyInput.value = key;
+      return key;
+    }
+
+    function makePayloadHash(snap) {
+      return `${snap.activeDate || ''}|${snap.stateJson || ''}|${snap.historyJson || ''}`;
+    }
+
+    function setSyncStatus(mode, errText = '') {
+      const labelMap = {
+        synced: 'Synced',
+        syncing: 'Syncing...',
+        offline: 'Offline'
+      };
+      const pillClassMap = {
+        synced: 'pill pill-emerald',
+        syncing: 'pill pill-cyan',
+        offline: 'pill'
+      };
+      const safeMode = labelMap[mode] ? mode : 'offline';
+
+      if (statusBtn) statusBtn.setAttribute('data-status', safeMode);
+      if (statusLabel) statusLabel.textContent = labelMap[safeMode];
+      if (syncModalStatePill) {
+        syncModalStatePill.className = pillClassMap[safeMode];
+        syncModalStatePill.textContent = labelMap[safeMode];
+      }
+      if (syncErrorNote) {
+        if (errText) {
+          syncErrorNote.textContent = errText;
+          syncErrorNote.classList.add('show');
+        } else {
+          syncErrorNote.textContent = '';
+          syncErrorNote.classList.remove('show');
+        }
+      }
+    }
+
+    function updateLastSyncedLabel(ts = Date.now()) {
+      if (!syncLastTimeText) return;
+      try {
+        const d = new Date(ts);
+        syncLastTimeText.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch {
+        syncLastTimeText.textContent = 'Just now';
+      }
+    }
+
+    function openSyncModal() {
+      const key = getSyncKey();
+      if (syncKeyInput) syncKeyInput.value = key;
+      if (syncDocPathCode) syncDocPathCode.textContent = `velox_sync/${key}`;
+      if (syncModal) {
+        syncModal.classList.add('show');
+        syncModal.setAttribute('aria-hidden', 'false');
+      }
+    }
+
+    function closeSyncModal() {
+      if (syncModal) {
+        syncModal.classList.remove('show');
+        syncModal.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    // Bind modal UI immediately (works even before Firebase finishes connecting)
+    let activeSyncKey = getSyncKey();
+    if (syncDocPathCode) syncDocPathCode.textContent = `velox_sync/${activeSyncKey}`;
+    if (syncKeyInput) syncKeyInput.value = activeSyncKey;
+
+    statusBtn?.addEventListener('click', openSyncModal);
+    closeSyncBtn?.addEventListener('click', closeSyncModal);
+    syncModal?.addEventListener('click', (e) => {
+      if (e.target === syncModal) closeSyncModal();
+    });
+    copySyncKeyBtn?.addEventListener('click', async () => {
+      const key = getSyncKey();
+      try {
+        await navigator.clipboard.writeText(key);
+        window.__veloxSyncBridge?.toast(`Copied Sync Key: ${key}`);
+      } catch {
+        if (syncKeyInput) {
+          syncKeyInput.select();
+          try { document.execCommand('copy'); } catch { }
+        }
+        window.__veloxSyncBridge?.toast(`Sync Key: ${key}`);
+      }
+    });
+    resetSyncKeyBtn?.addEventListener('click', () => {
+      if (syncKeyInput) syncKeyInput.value = DEFAULT_SYNC_KEY;
+    });
+
+    // Firebase runtime state
+    let fb = null; // { db, auth, doc, setDoc, onSnapshot }
+    let unsubSnapshot = null;
+    let debounceTimer = null;
+    let pendingLocalTs = 0;
+    let lastSyncedHash = '';
+    let isApplyingRemote = false;
+    let hasInitialSnapshot = false;
+    let authReady = false;
+
+    async function pushLocalState(reason = 'auto') {
+      if (!fb || !authReady || !navigator.onLine) {
+        setSyncStatus('offline', navigator.onLine ? '' : 'No internet connection. Changes are safely saved locally.');
+        return;
+      }
+      const bridge = window.__veloxSyncBridge;
+      if (!bridge) return;
+
+      const snap = bridge.getLocalSnapshot();
+      const hash = makePayloadHash(snap);
+      if (reason === 'auto' && hash === lastSyncedHash) {
+        setSyncStatus('synced');
+        return;
+      }
+
+      const payload = {
+        stateJson: snap.stateJson,
+        activeDate: snap.activeDate,
+        historyJson: snap.historyJson,
+        updatedAt: Date.now(),
+        clientId: CLIENT_ID,
+        schemaVersion: 2
+      };
+
+      setSyncStatus('syncing');
+      try {
+        const ref = fb.doc(fb.db, 'velox_sync', activeSyncKey);
+        lastSyncedHash = hash;
+        await fb.setDoc(ref, payload, { merge: true });
+        pendingLocalTs = 0;
+        setSyncStatus('synced');
+        updateLastSyncedLabel(payload.updatedAt);
+        if (reason === 'manual') bridge.toast('Local data pushed to cloud!');
+      } catch (err) {
+        setSyncStatus('offline', `Cloud write failed: ${err?.code || err?.message || 'Check Firestore rules'}`);
+      }
+    }
+
+    function schedulePush(ts = Date.now()) {
+      if (isApplyingRemote) return;
+      pendingLocalTs = ts;
+      if (!fb || !authReady || !navigator.onLine) {
+        setSyncStatus('offline', navigator.onLine ? '' : 'Offline — queued locally.');
+        return;
+      }
+      setSyncStatus('syncing');
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        debounceTimer = null;
+        pushLocalState('auto');
+      }, DEBOUNCE_MS);
+    }
+
+    function attachListener(syncKey) {
+      if (typeof unsubSnapshot === 'function') {
+        unsubSnapshot();
+        unsubSnapshot = null;
+      }
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+      hasInitialSnapshot = false;
+      lastSyncedHash = '';
+      activeSyncKey = syncKey;
+
+      if (!fb || !authReady) return;
+      const bridge = window.__veloxSyncBridge;
+      if (!bridge) return;
+
+      setSyncStatus('syncing');
+      const docRef = fb.doc(fb.db, 'velox_sync', syncKey);
+
+      unsubSnapshot = fb.onSnapshot(
+        docRef,
+        (snapshot) => {
+          // Ignore local latency-compensated echo writes
+          if (snapshot.metadata && snapshot.metadata.hasPendingWrites) {
+            return;
+          }
+
+          if (!snapshot.exists()) {
+            // Firestore doc is empty on first connect — push local data up so nothing is lost
+            hasInitialSnapshot = true;
+            pushLocalState('seed');
+            return;
+          }
+
+          const data = snapshot.data() || {};
+          const remoteHash = makePayloadHash({
+            activeDate: data.activeDate || '',
+            stateJson: data.stateJson || '',
+            historyJson: data.historyJson || ''
+          });
+          const localSnap = bridge.getLocalSnapshot();
+          const localHash = makePayloadHash(localSnap);
+          const remoteTs = Number(data.updatedAt) || 0;
+
+          // Skip self-echoes from this exact browser tab
+          if (data.clientId === CLIENT_ID && remoteHash === lastSyncedHash) {
+            hasInitialSnapshot = true;
+            setSyncStatus('synced');
+            if (remoteTs) updateLastSyncedLabel(remoteTs);
+            return;
+          }
+
+          // If user is mid-edit locally and incoming snapshot is older, keep local queued push
+          if (pendingLocalTs && remoteTs <= pendingLocalTs) {
+            return;
+          }
+
+          // If payload is identical to localStorage, mark synced without re-rendering
+          if (remoteHash === localHash) {
+            lastSyncedHash = remoteHash;
+            hasInitialSnapshot = true;
+            setSyncStatus('synced');
+            if (remoteTs) updateLastSyncedLabel(remoteTs);
+            return;
+          }
+
+          // Apply remote update safely without triggering an echo write loop
+          isApplyingRemote = true;
+          try {
+            const ok = bridge.applyRemoteSnapshot(data);
+            if (ok) {
+              lastSyncedHash = makePayloadHash(bridge.getLocalSnapshot());
+              if (hasInitialSnapshot) {
+                bridge.toast('Synced latest update from another device');
+              }
+            }
+          } finally {
+            isApplyingRemote = false;
+            hasInitialSnapshot = true;
+          }
+          setSyncStatus('synced');
+          if (remoteTs) updateLastSyncedLabel(remoteTs);
+        },
+        (err) => {
+          setSyncStatus('offline', `Sync listener error: ${err?.code || err?.message || 'Check network or Firestore rules'}`);
+        }
+      );
+    }
+
+    // Listen for local state changes emitted by saveState()
+    window.addEventListener('velox:localchange', (e) => {
+      schedulePush(e.detail?.updatedAt || Date.now());
+    });
+
+    // Save & reconnect with a new Sync Key
+    saveSyncKeyBtn?.addEventListener('click', () => {
+      const nextKey = setSyncKey(syncKeyInput?.value || DEFAULT_SYNC_KEY);
+      if (fb && authReady) {
+        attachListener(nextKey);
+        window.__veloxSyncBridge?.toast(`Connected to Sync Key: ${nextKey}`);
+      } else {
+        window.__veloxSyncBridge?.toast(`Saved Sync Key: ${nextKey} (offline)`);
+      }
+      closeSyncModal();
+    });
+
+    forcePushSyncBtn?.addEventListener('click', () => {
+      pushLocalState('manual');
+    });
+
+    // Track browser online / offline transitions
+    window.addEventListener('offline', () => {
+      setSyncStatus('offline', 'You are offline. All changes save locally and will sync once back online.');
+    });
+    window.addEventListener('online', () => {
+      if (fb && authReady) {
+        if (pendingLocalTs) {
+          pushLocalState('auto');
+        } else {
+          attachListener(activeSyncKey);
+        }
+      } else {
+        initFirebaseSync();
+      }
+    });
+
+    let initInFlight = false;
+    async function initFirebaseSync() {
+      if (initInFlight) return;
+      if (!navigator.onLine) {
+        setSyncStatus('offline', 'No internet connection. Running from offline localStorage cache.');
+        return;
+      }
+      initInFlight = true;
+      setSyncStatus('syncing');
+
+      try {
+        const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js')
+        ]);
+
+        const app = initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+
+        await authMod.signInAnonymously(auth);
+        authReady = true;
+
+        fb = {
+          db,
+          auth,
+          doc: fsMod.doc,
+          setDoc: fsMod.setDoc,
+          onSnapshot: fsMod.onSnapshot
+        };
+
+        attachListener(activeSyncKey);
+      } catch (err) {
+        const code = err?.code || '';
+        let hint = err?.message || 'Unable to connect to Firebase.';
+        if (code === 'auth/configuration-not-found' || code === 'auth/operation-not-allowed') {
+          hint = `Enable Anonymous Sign-In in Firebase Console → Authentication (${code}).`;
+        } else if (code === 'auth/invalid-api-key' || code === 'auth/unauthorized-domain') {
+          hint = `Auth config error (${code}). Check authDomain / authorized domains in Firebase Console.`;
+        }
+        setSyncStatus('offline', hint);
+      } finally {
+        initInFlight = false;
+      }
+    }
+
+    initFirebaseSync();
   </script>
 </body>
 
